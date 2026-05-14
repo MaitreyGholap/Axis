@@ -1,0 +1,105 @@
+import { Drawer } from '../shared/Drawer';
+import { Badge } from '../shared/Badge';
+import { Heartbeat, Thermometer, Drop, ChartLineUp } from '@phosphor-icons/react';
+
+export const PatientDrawer = ({ isOpen, onClose, patient }) => {
+  if (!patient) return null;
+
+  const getStatusBadge = (status) => {
+    switch(status) {
+      case 'Critical': return 'critical';
+      case 'Admitted': return 'warning';
+      case 'Discharged': return 'success';
+      default: return 'neutral';
+    }
+  };
+
+  return (
+    <Drawer isOpen={isOpen} onClose={onClose} title="Patient Details" width="max-w-md">
+      <div className="flex items-start justify-between mb-8 border-b border-zinc-800 pb-6">
+        <div>
+          <h2 className="text-2xl font-semibold text-zinc-100 mb-1">{patient.name}</h2>
+          <p className="text-zinc-500 text-sm">
+            <span className="font-mono">{patient.id}</span> • {patient.age} yrs, {patient.gender}
+          </p>
+        </div>
+        <Badge variant={getStatusBadge(patient.status)}>{patient.status}</Badge>
+      </div>
+
+      <div className="space-y-8">
+        {/* Core Info */}
+        <section>
+          <h3 className="text-xs uppercase tracking-wider font-medium text-zinc-500 mb-4">Medical Overview</h3>
+          <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-3 text-sm">
+            <div className="flex justify-between">
+              <span className="text-zinc-500">Condition</span>
+              <span className="text-zinc-200 font-medium">{patient.condition}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-zinc-500">Priority</span>
+              <span className={`${patient.priority === 'High' ? 'text-rose-500' : 'text-zinc-200'} font-medium`}>
+                {patient.priority}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-zinc-500">Assigned Doctor</span>
+              <span className="text-amber-500">{patient.doctorId || 'Unassigned'}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-zinc-500">Location</span>
+              <span className="text-zinc-200">{patient.bedId || 'Waiting Room'}</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Vitals */}
+        {patient.vitals && (
+          <section>
+            <h3 className="text-xs uppercase tracking-wider font-medium text-zinc-500 mb-4">Current Vitals</h3>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 flex flex-col items-center justify-center text-center">
+                <Heartbeat size={24} className="text-rose-500 mb-2" />
+                <span className="text-2xl font-mono text-zinc-100">{patient.vitals.heartRate}</span>
+                <span className="text-xs text-zinc-500">BPM</span>
+              </div>
+              <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 flex flex-col items-center justify-center text-center">
+                <ChartLineUp size={24} className="text-amber-500 mb-2" />
+                <span className="text-2xl font-mono text-zinc-100">{patient.vitals.bp}</span>
+                <span className="text-xs text-zinc-500">mmHg</span>
+              </div>
+              <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 flex flex-col items-center justify-center text-center">
+                <Thermometer size={24} className="text-emerald-500 mb-2" />
+                <span className="text-2xl font-mono text-zinc-100">{patient.vitals.temp}</span>
+                <span className="text-xs text-zinc-500">°F</span>
+              </div>
+              <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 flex flex-col items-center justify-center text-center">
+                <Drop size={24} className="text-blue-500 mb-2" />
+                <span className="text-2xl font-mono text-zinc-100">{patient.vitals.spO2}%</span>
+                <span className="text-xs text-zinc-500">SpO2</span>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Timeline */}
+        <section>
+          <h3 className="text-xs uppercase tracking-wider font-medium text-zinc-500 mb-4">Recent Timeline</h3>
+          <div className="border-l-2 border-zinc-800 ml-3 pl-4 space-y-6 relative">
+            {patient.admissionDate && (
+              <div className="relative">
+                <div className="absolute -left-[23px] w-3 h-3 bg-zinc-900 border-2 border-amber-500 rounded-full" />
+                <p className="text-sm font-medium text-zinc-200">Patient Admitted</p>
+                <p className="text-xs text-zinc-500 mt-1">{new Date(patient.admissionDate).toLocaleString()}</p>
+              </div>
+            )}
+            <div className="relative">
+              <div className="absolute -left-[23px] w-3 h-3 bg-zinc-900 border-2 border-zinc-700 rounded-full" />
+              <p className="text-sm font-medium text-zinc-200">Patient Registered</p>
+              <p className="text-xs text-zinc-500 mt-1">{new Date(Date.now() - 86400000).toLocaleString()}</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </Drawer>
+  );
+};

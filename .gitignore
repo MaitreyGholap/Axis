@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.local
+.DS_Store
+
+# Agent and AI specific folders/files
+.agents/
+superpowers/
+docs/
+skills-lock.json
+brain/
+.gemini/
