@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { 
   SquaresFour, 
   Users, 
@@ -23,8 +24,23 @@ const navItems = [
 ];
 
 export const Sidebar = () => {
-  const [collapsed, setCollapsed] = useState(false);
+  // Remember whether the sidebar was collapsed between visits
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('axis_sidebar_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
   const { user } = useAuth();
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('axis_sidebar_collapsed', String(collapsed));
+    } catch {
+      // storage unavailable, nothing to do
+    }
+  }, [collapsed]);
 
   const filteredNav = navItems.filter(item => item.roles.includes(user?.role));
 
@@ -69,7 +85,11 @@ export const Sidebar = () => {
             {({ isActive }) => (
               <>
                 {isActive && (
-                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-amber-500 rounded-r-full" />
+                  <motion.div
+                    layoutId="sidebar-active-indicator"
+                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                    className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-amber-500 rounded-r-full"
+                  />
                 )}
                 <item.icon size={22} weight={isActive ? 'fill' : 'regular'} className="shrink-0" />
                 {!collapsed && (
@@ -84,6 +104,8 @@ export const Sidebar = () => {
       <div className="p-3 border-t border-zinc-800 flex flex-col gap-2">
         <button 
           onClick={() => setCollapsed(!collapsed)}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           className="flex items-center justify-center p-2 rounded-lg text-zinc-500 hover:bg-zinc-800 hover:text-zinc-300 transition-colors w-full"
         >
           {collapsed ? <CaretDoubleRight size={20} /> : <CaretDoubleLeft size={20} />}

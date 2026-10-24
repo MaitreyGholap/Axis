@@ -17,6 +17,7 @@ export const TopBar = () => {
   const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
+  const searchRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -28,13 +29,35 @@ export const TopBar = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Press "/" anywhere to jump to the search box
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      const tag = event.target.tagName;
+      if (event.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && !event.target.isContentEditable) {
+        event.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
   const pageTitle = routeNames[location.pathname] || 'Dashboard';
+  const today = new Date().toLocaleDateString('en-IN', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  });
 
   return (
     <header className="h-16 flex items-center justify-between px-6 bg-zinc-900 border-b border-zinc-800 shrink-0">
-      <h1 className="text-lg font-semibold tracking-tight text-zinc-100">
-        {pageTitle}
-      </h1>
+      <div className="flex flex-col leading-tight">
+        <h1 className="text-lg font-semibold tracking-tight text-zinc-100">
+          {pageTitle}
+        </h1>
+        <span className="text-xs text-zinc-500">{today}</span>
+      </div>
 
       <div className="flex items-center gap-6">
         <div className="relative hidden md:block">
@@ -42,14 +65,23 @@ export const TopBar = () => {
             <MagnifyingGlass size={18} className="text-zinc-500" />
           </div>
           <input
+            ref={searchRef}
             type="text"
             placeholder="Search patients, doctors..."
-            className="w-64 bg-zinc-950 border border-zinc-800 text-sm text-zinc-200 rounded-full pl-10 pr-4 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition-all"
+            onKeyDown={(e) => e.key === 'Escape' && e.currentTarget.blur()}
+            className="peer w-64 focus:w-72 bg-zinc-950 border border-zinc-800 text-sm text-zinc-200 rounded-full pl-10 pr-10 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition-all duration-300"
           />
+          <kbd className="absolute inset-y-0 right-3 my-auto h-5 px-1.5 flex items-center rounded border border-zinc-700 bg-zinc-900 text-[10px] font-mono text-zinc-500 pointer-events-none peer-focus:opacity-0 transition-opacity">
+            /
+          </kbd>
         </div>
 
         <div className="flex items-center gap-4">
-          <button className="relative p-2 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 rounded-full transition-colors">
+          <button
+            aria-label="Notifications"
+            title="Notifications"
+            className="relative p-2 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 rounded-full transition-colors"
+          >
             <Bell size={22} />
             <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 border-2 border-zinc-900" />
           </button>

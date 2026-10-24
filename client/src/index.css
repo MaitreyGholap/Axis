@@ -17,6 +17,17 @@
     font-family: var(--font-geist);
   }
   
+  /* Visible focus ring for keyboard users */
+  :focus-visible {
+    outline: 2px solid var(--color-amber-500);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-amber-500) 30%, transparent);
+    color: var(--color-zinc-50);
+  }
+
   /* Custom scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
