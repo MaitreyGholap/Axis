@@ -12,7 +12,7 @@ function getPool() {
       connectionString: url,
       // Serverless functions should hold at most one connection each.
       max: process.env.VERCEL ? 1 : Number(process.env.PG_POOL_MAX || 5),
-      ssl: isLocal ? undefined : { rejectUnauthorized: false },
+      ssl: isLocal ? undefined : { rejectUnauthorized: true }, // Neon has a valid certificate: verify it
     });
   }
   return pool;
