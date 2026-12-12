@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "https://AXIS-API-DOMAIN.invalid/api/$1" },
+    { "source": "/api/(.*)", "destination": "https://axis-api-eta.vercel.app/api/$1" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
