@@ -33,7 +33,7 @@ export const PatientForm = ({ isOpen, onClose, onSuccess }) => {
       await patientService.create(formData);
       onSuccess();
     } catch (err) {
-      setError('Failed to register patient. Please try again.');
+      setError(err.message || 'Failed to register patient. Please try again.');
     } finally {
       setIsSubmitting(false);
     }

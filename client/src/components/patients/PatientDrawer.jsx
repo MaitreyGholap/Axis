@@ -95,7 +95,7 @@ export const PatientDrawer = ({ isOpen, onClose, patient }) => {
             <div className="relative">
               <div className="absolute -left-[23px] w-3 h-3 bg-zinc-900 border-2 border-zinc-700 rounded-full" />
               <p className="text-sm font-medium text-zinc-200">Patient Registered</p>
-              <p className="text-xs text-zinc-500 mt-1">{new Date(Date.now() - 86400000).toLocaleString()}</p>
+              <p className="text-xs text-zinc-500 mt-1">{new Date(patient.arrivalDate).toLocaleString()}</p>
             </div>
           </div>
         </section>

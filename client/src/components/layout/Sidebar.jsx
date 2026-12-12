@@ -9,8 +9,7 @@ import {
   ChartLineUp, 
   WarningCircle,
   CaretDoubleLeft,
-  CaretDoubleRight,
-  SignOut
+  CaretDoubleRight
 } from '@phosphor-icons/react';
 import { useAuth } from '../../hooks/useAuth';
 

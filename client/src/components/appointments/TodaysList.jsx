@@ -1,4 +1,4 @@
-import { Clock, User, ArrowRight } from '@phosphor-icons/react';
+import { Clock, ArrowRight } from '@phosphor-icons/react';
 import { Badge } from '../shared/Badge';
 
 export const TodaysList = ({ appointments }) => {

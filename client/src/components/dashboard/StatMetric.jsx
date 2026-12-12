@@ -2,8 +2,10 @@ import { TrendUp, TrendDown } from '@phosphor-icons/react';
 import { AnimatedCounter } from '../shared/AnimatedCounter';
 
 export const StatMetric = ({ label, value, delta, format = 'number', isPositiveGood = true }) => {
-  const isPositiveDelta = delta > 0;
-  const isNeutralDelta = delta === 0;
+  // delta is null when there is nothing to compare with (e.g. no data for the day before)
+  const hasDelta = delta !== null && delta !== undefined;
+  const isPositiveDelta = hasDelta && delta > 0;
+  const isNeutralDelta = !hasDelta || delta === 0;
   
   // Determine if the current delta is "good" or "bad" based on context
   let deltaColor = 'text-zinc-500';

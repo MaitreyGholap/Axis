@@ -1,53 +1,43 @@
 import { useState, useEffect } from 'react';
 import { Modal } from '../shared/Modal';
-import { Input } from '../shared/Input';
 import { Button } from '../shared/Button';
 import { patientService } from '../../services/patientService';
 import { resourceService } from '../../services/resourceService';
 
-export const AppointmentModal = ({ isOpen, onClose, onSubmit, appointment, selectedDate }) => {
+// datetime-local inputs want local time as "YYYY-MM-DDTHH:mm"
+const toLocalInput = (value) => {
+  const d = new Date(value);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+};
+
+// The parent gives this a new `key` each time it opens, so the form starts from the props.
+export const AppointmentModal = ({ isOpen, onClose, onSubmit, appointment, selectedDate, error }) => {
   const isEdit = !!appointment;
-  
-  const [formData, setFormData] = useState({
-    patientId: '',
-    doctorId: '',
-    departmentId: 'DEPT-001',
-    date: selectedDate ? new Date(selectedDate).toISOString().slice(0, 16) : new Date().toISOString().slice(0, 16),
-    duration: 30,
-    notes: ''
-  });
+
+  const [formData, setFormData] = useState(() => (appointment
+    ? { ...appointment, date: toLocalInput(appointment.date) }
+    : {
+      patientId: '',
+      doctorId: '',
+      departmentId: 'DEPT-001',
+      date: toLocalInput(selectedDate ?? new Date()),
+      duration: 30,
+      notes: '',
+    }));
 
   const [doctors, setDoctors] = useState([]);
   const [patients, setPatients] = useState([]);
   
-  // Setup data on open
+  // Load the dropdowns when the modal opens
   useEffect(() => {
-    if (isOpen) {
-      if (appointment) {
-        // Format date for local datetime-local input
-        const localDate = new Date(appointment.date);
-        const dateStr = new Date(localDate.getTime() - (localDate.getTimezoneOffset() * 60000)).toISOString().slice(0,16);
-        
-        setFormData({
-          ...appointment,
-          date: dateStr
-        });
-      } else if (selectedDate) {
-        const localDate = new Date(selectedDate);
-        const dateStr = new Date(localDate.getTime() - (localDate.getTimezoneOffset() * 60000)).toISOString().slice(0,16);
-        setFormData(prev => ({ ...prev, date: dateStr }));
-      }
-      
-      // Load dropdown data
-      Promise.all([
-        resourceService.getDoctors(),
-        patientService.getAll()
-      ]).then(([docs, pats]) => {
+    if (!isOpen) return;
+    Promise.all([resourceService.getDoctors(), patientService.getAll()])
+      .then(([docs, pats]) => {
         setDoctors(docs);
-        setPatients(pats.slice(0, 50)); // Limit for demo
-      });
-    }
-  }, [isOpen, appointment, selectedDate]);
+        setPatients(pats.slice(0, 50)); // most recent 50 patients
+      })
+      .catch(console.error);
+  }, [isOpen]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -134,6 +124,12 @@ export const AppointmentModal = ({ isOpen, onClose, onSubmit, appointment, selec
             className="w-full bg-zinc-900 border border-zinc-700/50 text-zinc-100 text-sm rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition-all min-h-[80px]"
           />
         </div>
+
+        {error && (
+          <p role="alert" className="text-sm text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg px-4 py-2.5">
+            {error}
+          </p>
+        )}
 
         <div className="pt-4 flex justify-end gap-3">
           <Button variant="ghost" onClick={onClose}>Cancel</Button>

@@ -1,4 +1,4 @@
-import { useSimulatedUpdates } from '../hooks/useSimulatedUpdates';
+import { useDashboard } from '../hooks/useDashboard';
 import { PageWrapper, PageSection } from '../components/layout/PageWrapper';
 import { MetricsRow } from '../components/dashboard/MetricsRow';
 import { PatientFlowChart } from '../components/dashboard/PatientFlowChart';
@@ -7,7 +7,15 @@ import { ActivityFeed } from '../components/dashboard/ActivityFeed';
 import { Skeleton } from '../components/shared/Skeleton';
 
 export const DashboardPage = () => {
-  const { dashboardData, activities, isLoading } = useSimulatedUpdates();
+  const { dashboardData, activities, isLoading, error } = useDashboard();
+
+  if (error && !dashboardData) {
+    return (
+      <PageWrapper>
+        <p className="text-sm text-rose-400">Could not load the dashboard: {error.message}</p>
+      </PageWrapper>
+    );
+  }
 
   if (isLoading || !dashboardData) {
     return (

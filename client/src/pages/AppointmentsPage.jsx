@@ -21,6 +21,8 @@ export const AppointmentsPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState(null);
   const [selectedDate, setSelectedDate] = useState(null);
+  const [saveError, setSaveError] = useState('');
+  const [modalKey, setModalKey] = useState(0); // a fresh form each time the modal opens
 
   const fetchAppointments = async () => {
     try {
@@ -32,7 +34,7 @@ export const AppointmentsPage = () => {
   };
 
   useEffect(() => {
-    fetchAppointments();
+    appointmentService.getAll().then(setAppointments).catch(console.error);
   }, []);
 
   const navigateWeek = (dir) => {
@@ -44,12 +46,16 @@ export const AppointmentsPage = () => {
   const handleSlotClick = (date) => {
     setSelectedDate(date);
     setSelectedAppointment(null);
+    setSaveError('');
+    setModalKey((k) => k + 1);
     setIsModalOpen(true);
   };
 
   const handleAppointmentClick = (apt) => {
     setSelectedAppointment(apt);
     setSelectedDate(null);
+    setSaveError('');
+    setModalKey((k) => k + 1);
     setIsModalOpen(true);
   };
 
@@ -63,7 +69,8 @@ export const AppointmentsPage = () => {
       setIsModalOpen(false);
       fetchAppointments();
     } catch (err) {
-      console.error(err);
+      // e.g. DOCTOR_BUSY: the doctor already has an appointment at that time
+      setSaveError(err.message);
     }
   };
 
@@ -109,11 +116,13 @@ export const AppointmentsPage = () => {
       </PageSection>
 
       <AppointmentModal 
+        key={modalKey}
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSubmit={handleModalSubmit}
         appointment={selectedAppointment}
         selectedDate={selectedDate}
+        error={saveError}
       />
     </PageWrapper>
   );

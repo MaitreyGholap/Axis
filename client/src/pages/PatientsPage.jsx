@@ -5,7 +5,6 @@ import { PatientQueue } from '../components/patients/PatientQueue';
 import { PatientDrawer } from '../components/patients/PatientDrawer';
 import { PatientForm } from '../components/patients/PatientForm';
 import { Button } from '../components/shared/Button';
-import { Input } from '../components/shared/Input';
 import { patientService } from '../services/patientService';
 import { MagnifyingGlass, UserPlus, List, GridFour } from '@phosphor-icons/react';
 
@@ -20,33 +19,25 @@ export const PatientsPage = () => {
   const [isFormOpen, setIsFormOpen] = useState(false);
   
   const [sortConfig, setSortConfig] = useState({ key: 'admissionDate', direction: 'desc' });
-
-  const fetchPatients = async () => {
-    setLoading(true);
-    try {
-      if (viewMode === 'queue') {
-        const data = await patientService.getQueue();
-        setPatients(data);
-      } else {
-        const data = await patientService.getAll({ search: searchQuery });
-        // Apply client-side sorting
-        const sortedData = [...data].sort((a, b) => {
-          if (a[sortConfig.key] < b[sortConfig.key]) return sortConfig.direction === 'asc' ? -1 : 1;
-          if (a[sortConfig.key] > b[sortConfig.key]) return sortConfig.direction === 'asc' ? 1 : -1;
-          return 0;
-        });
-        setPatients(sortedData);
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
-    fetchPatients();
-  }, [viewMode, searchQuery, sortConfig]);
+    let cancelled = false;
+    const request = viewMode === 'queue'
+      ? patientService.getQueue() // already ordered by priority, then arrival
+      : patientService.getAll({ search: searchQuery }).then((data) => [...data].sort((a, b) => {
+        if (a[sortConfig.key] < b[sortConfig.key]) return sortConfig.direction === 'asc' ? -1 : 1;
+        if (a[sortConfig.key] > b[sortConfig.key]) return sortConfig.direction === 'asc' ? 1 : -1;
+        return 0;
+      }));
+    request
+      .then((data) => { if (!cancelled) setPatients(data); })
+      .catch(console.error)
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [viewMode, searchQuery, sortConfig, refreshKey]);
+
+  const fetchPatients = () => setRefreshKey((k) => k + 1);
 
   const handleSort = (key) => {
     setSortConfig(prev => ({

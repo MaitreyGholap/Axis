@@ -1,55 +1,52 @@
-import { createContext, useState, useEffect } from 'react';
-import { mockUsers } from '../data/mockUsers';
-
-export const AuthContext = createContext(null);
+import { useState, useEffect, useCallback } from 'react';
+import { AuthContext } from './auth-context';
+import { http, clearSession, TOKEN_KEY, USER_KEY } from '../services/http';
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  // Only loading while a saved token is being checked.
+  const [isLoading, setIsLoading] = useState(() => !!localStorage.getItem(TOKEN_KEY));
 
-  useEffect(() => {
-    // Check localStorage on mount
-    const storedUser = localStorage.getItem('axis_user');
-    if (storedUser) {
-      try {
-        setUser(JSON.parse(storedUser));
-      } catch (e) {
-        localStorage.removeItem('axis_user');
-      }
-    }
-    setIsLoading(false);
+  const logout = useCallback(() => {
+    clearSession();
+    setUser(null);
   }, []);
 
-  const login = async (email, password) => {
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 600));
-    
-    const foundUser = mockUsers.find(u => u.email === email && u.password === password);
-    
-    if (foundUser) {
-      // Exclude password from stored object
-      const { password: _, ...userWithoutPassword } = foundUser;
-      setUser(userWithoutPassword);
-      localStorage.setItem('axis_user', JSON.stringify(userWithoutPassword));
-      return { success: true };
+  // On load: if there is a saved token, check it is still valid before trusting it.
+  useEffect(() => {
+    if (!localStorage.getItem(TOKEN_KEY)) {
+      clearSession();
+      return;
     }
-    
-    return { success: false, message: 'Invalid credentials' };
-  };
+    http('/auth/me')
+      .then(() => {
+        const stored = localStorage.getItem(USER_KEY);
+        setUser(stored ? JSON.parse(stored) : null);
+      })
+      .catch(() => logout())
+      .finally(() => setIsLoading(false));
+  }, [logout]);
 
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem('axis_user');
+  // Any request that gets a 401 (expired token) logs the user out.
+  useEffect(() => {
+    window.addEventListener('axis:logout', logout);
+    return () => window.removeEventListener('axis:logout', logout);
+  }, [logout]);
+
+  const login = async (email, password) => {
+    try {
+      const { token, user: loggedIn } = await http('/auth/login', { method: 'POST', body: { email, password } });
+      localStorage.setItem(TOKEN_KEY, token);
+      localStorage.setItem(USER_KEY, JSON.stringify(loggedIn));
+      setUser(loggedIn);
+      return { success: true };
+    } catch (err) {
+      return { success: false, message: err.status === 401 ? 'Invalid email or password' : err.message };
+    }
   };
 
   return (
-    <AuthContext.Provider value={{
-      user,
-      isAuthenticated: !!user,
-      isLoading,
-      login,
-      logout
-    }}>
+    <AuthContext.Provider value={{ user, isAuthenticated: !!user, isLoading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
