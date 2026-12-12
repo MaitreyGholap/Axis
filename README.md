@@ -22,7 +22,7 @@ Axis helps a hospital's staff see where every patient and bed is. It also shows 
   appointments · dashboard          │   analytics_results, analytics_runs
                                     │
   Hourly Python job ────────────────┘
-  (GitHub Actions, :17 past every hour)
+  (GitHub Actions; schedule off in the demo)
     1. load the ER dataset into er_visits
     2. simulate the hours since the last run (demo activity)
     3. compute 11 analytics results → analytics_results
@@ -141,9 +141,9 @@ Three free services: **Neon** (Postgres), **Vercel** (the API and the client, as
 2. **Schema and data, once, from your machine:** run `npm run migrate` and `npm run seed` in `server/`, with `DATABASE_URL` set to the Neon string.
 3. **Vercel API project:** import this repo with **Root Directory `server`**. Set the env vars `DATABASE_URL` (Neon pooled) and `JWT_SECRET` (a long random string). `server/api/index.js` and `server/vercel.json` turn the Express app into one serverless function.
 4. **Vercel client project:** Root Directory `client`. In `client/vercel.json`, replace `https://AXIS-API-DOMAIN.invalid` with the API project's URL (e.g. `https://axis-api-xyz.vercel.app`), and commit that **before** this branch reaches `main`. Until then the placeholder points at the reserved `.invalid` domain, which can never exist, so nothing can receive login traffic by mistake. The client then calls `/api/...` on its own domain, and Vercel forwards those calls to the API, so no CORS setup is needed.
-5. **GitHub:** in Settings → Secrets → Actions, add `DATABASE_URL` (the Neon string). In the Actions tab, run **Hourly analytics** once by hand. After that it runs at :17 past every hour.
+5. **GitHub (optional):** the live demo runs the job only by hand, because nobody is using the demo to generate new activity. To make it hourly, add `DATABASE_URL` (the Neon string) in Settings → Secrets → Actions, uncomment the `schedule` block in `.github/workflows/analytics.yml`, and run **Hourly analytics** once from the Actions tab. After that it runs at :17 past every hour.
 
-> GitHub pauses scheduled workflows in a repository with no commits for 60 days. If the live demo's "Analytics updated" label goes stale, re-enable the workflow in the Actions tab or push a commit.
+> With the schedule off, the "Analytics updated" label shows the time of the last manual run. If you turn the schedule on: GitHub pauses scheduled workflows in a repository with no commits for 60 days; re-enable the workflow in the Actions tab or push a commit.
 
 ## API
 
