@@ -11,7 +11,7 @@ import { seedDb, loginAs } from './helpers.js';
 const app = createApp();
 
 describe('auth', () => {
-  beforeAll(seedDb, 60000);
+  beforeAll(() => seedDb(), 60000);
   afterAll(() => db.end());
 
   it('health check answers without a token', async () => {

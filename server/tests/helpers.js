@@ -29,8 +29,9 @@ import { seed } from '../src/seed/seed.js';
 
 export const SEED_NOW = new Date('2026-12-12T09:00:00Z');
 
-export async function seedDb() {
-  await seed(db.pool, { now: SEED_NOW, seed: 42 });
+export async function seedDb(now = new Date()) {
+  // vitest passes its own argument when this is used directly as a hook
+  await seed(db.pool, { now: now instanceof Date ? now : new Date(), seed: 42 });
 }
 
 const EMAILS = {
