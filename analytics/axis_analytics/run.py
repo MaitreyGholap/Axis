@@ -4,8 +4,8 @@
     python -m axis_analytics.run --no-simulate
 
 Steps, all inside one transaction (a failure leaves yesterday's results untouched):
-1. (optional) simulate the hours since the last run, so the demo hospital stays alive
-2. load the ER dataset into er_visits
+1. load the ER dataset into er_visits
+2. (optional) simulate the hours since the last run, so the demo hospital stays alive
 3. compute every analytics result and upsert it into analytics_results
 4. raise / resolve alerts
 5. record the run in analytics_runs
@@ -19,11 +19,11 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import alerts, bed_allocation, department_workload, patient_flow, wait_times
-from .bands import band_for_hour
+from . import simulate as sim
+from .bands import IST, band_for_hour
 from .db import connect, read_df
 from .etl import load_er_csv, replace_er_visits
 
-IST = timezone(timedelta(hours=5, minutes=30))  # India has no daylight saving
 DEFAULT_CSV = Path(__file__).resolve().parents[2] / "data" / "raw" / "ER Wait Time Dataset.csv"
 
 
@@ -111,11 +111,10 @@ def main(db_url: str, csv_path=DEFAULT_CSV, simulate: bool = True) -> int:
     try:
         conn.run("START TRANSACTION")
         now = datetime.now(timezone.utc)
-        if simulate:
-            from . import simulate as sim
-            sim.catch_up(conn, now)
         replace_er_visits(conn, load_er_csv(csv_path))
         er = read_df(conn, "SELECT * FROM er_visits")
+        if simulate:
+            print(f"simulated: {sim.catch_up(conn, er, now)}")
         results, current = compute(conn, er, now)
         save_results(conn, results)
         summary = alerts.sync(conn, current)

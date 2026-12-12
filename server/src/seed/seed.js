@@ -125,6 +125,7 @@ function simulateHistory(rng, now, beds, doctors) {
       condition: rng.pick(CONDITIONS),
       priority: URGENCY_TO_PRIORITY[urgency],
       admission_source: arrival.source,
+      urgency: arrival.source === 'ER' ? urgency : null,
       arrived_at: arrival.at,
       seen_at: null,
       admitted_at: null,

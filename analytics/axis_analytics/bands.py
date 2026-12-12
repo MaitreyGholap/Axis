@@ -3,6 +3,10 @@
 The dataset labels each visit with a band ("Evening", ...). Its timestamps' hours are random, so the
 band label is what we analyse. To use the bands live (simulator, forecasts) we need clock hours:
 """
+from datetime import timedelta, timezone
+
+# India Standard Time: UTC+5:30 all year (no daylight saving), so a fixed offset is exact.
+IST = timezone(timedelta(hours=5, minutes=30))
 
 BANDS = ["Early Morning", "Late Morning", "Afternoon", "Evening", "Night"]
 
