@@ -1,5 +1,4 @@
 import { Lightbulb, ArrowRight } from '@phosphor-icons/react';
-import { Button } from '../shared/Button';
 
 export const ActionableRecommendations = ({ recommendations }) => {
   
@@ -12,9 +11,9 @@ export const ActionableRecommendations = ({ recommendations }) => {
       <div className="px-6 py-5 border-b border-zinc-800 shrink-0 bg-zinc-950/30">
         <h3 className="text-lg font-semibold text-zinc-100 tracking-tight flex items-center gap-2">
           <Lightbulb size={20} className="text-amber-500" weight="fill" />
-          AI Recommendations
+          Recommendations
         </h3>
-        <p className="text-sm text-zinc-500 mt-1">Suggested actions to improve flow</p>
+        <p className="text-sm text-zinc-500 mt-1">Rule-based, from live bed occupancy and the ER forecast</p>
       </div>
 
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
@@ -25,9 +24,9 @@ export const ActionableRecommendations = ({ recommendations }) => {
             <h4 className="text-zinc-100 font-medium mb-2">{rec.title}</h4>
             <p className="text-sm text-zinc-400 mb-4 leading-relaxed">{rec.description}</p>
             
-            <Button variant="outline" className="text-xs py-1.5 px-3 gap-1.5 border-zinc-700">
-              {rec.action} <ArrowRight size={12} weight="bold" />
-            </Button>
+            <p className="text-xs font-medium text-amber-500 flex items-center gap-1.5">
+              <ArrowRight size={12} weight="bold" /> {rec.action}
+            </p>
           </div>
         ))}
       </div>

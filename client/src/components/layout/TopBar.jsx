@@ -2,6 +2,7 @@ import { Bell, MagnifyingGlass, CaretDown, SignOut } from '@phosphor-icons/react
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { useState, useRef, useEffect } from 'react';
+import { useAnalyticsStatus } from '../../hooks/useAnalyticsStatus';
 
 const routeNames = {
   '/': 'Dashboard Overview',
@@ -15,6 +16,7 @@ const routeNames = {
 export const TopBar = () => {
   const location = useLocation();
   const { user, logout } = useAuth();
+  const analytics = useAnalyticsStatus();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
   const searchRef = useRef(null);
@@ -56,7 +58,14 @@ export const TopBar = () => {
         <h1 className="text-lg font-semibold tracking-tight text-zinc-100">
           {pageTitle}
         </h1>
-        <span className="text-xs text-zinc-500">{today}</span>
+        <span className="text-xs text-zinc-500">
+          {today}
+          {analytics.label && (
+            <span title={analytics.updatedAt ? new Date(analytics.updatedAt).toLocaleString() : 'The hourly analytics job has not run yet'}>
+              {' · '}{analytics.label}
+            </span>
+          )}
+        </span>
       </div>
 
       <div className="flex items-center gap-6">

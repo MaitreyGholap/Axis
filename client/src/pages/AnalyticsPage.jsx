@@ -2,44 +2,42 @@ import { useState, useEffect } from 'react';
 import { PageWrapper, PageSection } from '../components/layout/PageWrapper';
 import { WaitTimeChart } from '../components/analytics/WaitTimeChart';
 import { EfficiencyMatrix } from '../components/analytics/EfficiencyMatrix';
+import { StageBreakdownChart } from '../components/analytics/StageBreakdownChart';
+import { WaitHeatmap } from '../components/analytics/WaitHeatmap';
+import { NurseRatioChart } from '../components/analytics/NurseRatioChart';
+import { ChartCard } from '../components/analytics/ChartCard';
 import { PatientFlowChart } from '../components/dashboard/PatientFlowChart';
 import { analyticsService } from '../services/analyticsService';
 import { Skeleton } from '../components/shared/Skeleton';
 
+// Results written by the hourly Python job (analytics/axis_analytics/run.py).
+const KEYS = ['wait_distribution', 'dept_efficiency', 'wait_by_urgency_stage', 'wait_heatmap', 'nurse_ratio_effect'];
+
 export const AnalyticsPage = () => {
   const [loading, setLoading] = useState(true);
   const [trends, setTrends] = useState([]);
-  const [waitDistribution, setWaitDistribution] = useState([]);
-  const [efficiencyData, setEfficiencyData] = useState([]);
+  const [results, setResults] = useState({});
 
   useEffect(() => {
-    const fetchAnalytics = async () => {
-      setLoading(true);
-      try {
-        const [trendsData, waitData, effData] = await Promise.all([
-          analyticsService.getTrends(14), // Get 14 days for deep analytics
-          analyticsService.getWaitTimeDistribution(),
-          analyticsService.getDeptEfficiency()
-        ]);
-        
+    let cancelled = false;
+    Promise.all([analyticsService.getTrends(14), ...KEYS.map((k) => analyticsService.get(k))])
+      .then(([trendsData, ...computed]) => {
+        if (cancelled) return;
         setTrends(trendsData);
-        setWaitDistribution(waitData);
-        setEfficiencyData(effData);
-      } catch (err) {
-        console.error("Failed to load analytics", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchAnalytics();
+        setResults(Object.fromEntries(KEYS.map((k, i) => [k, computed[i].data])));
+      })
+      .catch((err) => console.error('Failed to load analytics', err))
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, []);
 
   return (
     <PageWrapper className="flex flex-col h-[100dvh]">
       <PageSection className="mb-6 shrink-0">
         <h1 className="text-2xl font-semibold text-zinc-100 tracking-tight">Performance Analytics</h1>
-        <p className="text-sm text-zinc-500">Historical trends, wait time distributions, and department efficiency matrices.</p>
+        <p className="text-sm text-zinc-500">
+          Live patient flow and department efficiency, plus ER wait patterns from a public 5,000-visit dataset.
+        </p>
       </PageSection>
 
       <PageSection className="flex-1 overflow-y-auto pb-6 space-y-6">
@@ -54,12 +52,23 @@ export const AnalyticsPage = () => {
         ) : (
           <>
             <div className="h-[400px]">
-              <PatientFlowChart data={trends} />
+              <PatientFlowChart data={trends} subtitle="Admissions vs discharges per day (last 14 days) · live" />
             </div>
-            
+
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[400px]">
-              <WaitTimeChart data={waitDistribution} />
-              <EfficiencyMatrix data={efficiencyData} />
+              <EfficiencyMatrix data={results.dept_efficiency} />
+              <StageBreakdownChart data={results.wait_by_urgency_stage} />
+            </div>
+
+            <div className="h-[420px]">
+              <WaitHeatmap data={results.wait_heatmap} />
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[360px]">
+              {results.wait_distribution?.length
+                ? <WaitTimeChart data={results.wait_distribution} />
+                : <ChartCard title="Wait Time Distribution" isEmpty />}
+              <NurseRatioChart data={results.nurse_ratio_effect} />
             </div>
           </>
         )}

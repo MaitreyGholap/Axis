@@ -29,7 +29,7 @@ export const WaitTimeChart = ({ data }) => {
     >
       <div className="mb-6">
         <h3 className="text-lg font-semibold text-zinc-100 tracking-tight">Wait Time Distribution</h3>
-        <p className="text-sm text-zinc-500">Number of patients by waiting duration bucket</p>
+        <p className="text-sm text-zinc-500">ER visits by total wait · ER baseline · simulated public dataset (2024)</p>
       </div>
       
       <div className="flex-1 min-h-[300px] w-full">

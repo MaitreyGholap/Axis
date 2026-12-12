@@ -130,6 +130,14 @@ describe('analytics endpoints', () => {
     token = await loginAs(app, 'Admin');
   }, 60000);
 
+  it('status is null before the job has run, then shows the last successful run', async () => {
+    expect(await get('/api/analytics/status')).toEqual({ updatedAt: null });
+    await db.query(`INSERT INTO analytics_runs (status, ran_at) VALUES ('ok', now() - interval '2 hours'), ('error', now())`);
+    const { updatedAt } = await get('/api/analytics/status');
+    expect(Date.now() - new Date(updatedAt).getTime()).toBeGreaterThan(3600_000); // the error run doesn't count
+    await db.query(`DELETE FROM analytics_runs`);
+  });
+
   it('returns null data before the analytics job has ever run', async () => {
     expect(await get('/api/analytics/wait_distribution')).toEqual({ key: 'wait_distribution', data: null, computedAt: null });
   });

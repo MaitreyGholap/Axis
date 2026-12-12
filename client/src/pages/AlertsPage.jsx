@@ -53,7 +53,7 @@ export const AlertsPage = () => {
         </div>
         <div>
           <h1 className="text-2xl font-semibold text-zinc-100 tracking-tight">Active Alerts</h1>
-          <p className="text-sm text-zinc-500">System warnings, bottlenecks, and AI-driven recommendations.</p>
+          <p className="text-sm text-zinc-500">Alerts raised by the hourly analytics job, and what to do about them.</p>
         </div>
       </PageSection>
 

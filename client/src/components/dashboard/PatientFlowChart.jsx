@@ -19,7 +19,7 @@ const CustomTooltip = ({ active, payload, label }) => {
   return null;
 };
 
-export const PatientFlowChart = ({ data }) => {
+export const PatientFlowChart = ({ data, subtitle = 'Admissions vs Discharges (Last 7 Days)' }) => {
   return (
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
@@ -31,7 +31,7 @@ export const PatientFlowChart = ({ data }) => {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h3 className="text-lg font-semibold text-zinc-100 tracking-tight">Patient Flow</h3>
-          <p className="text-sm text-zinc-500">Admissions vs Discharges (Last 7 Days)</p>
+          <p className="text-sm text-zinc-500">{subtitle}</p>
         </div>
       </div>
       

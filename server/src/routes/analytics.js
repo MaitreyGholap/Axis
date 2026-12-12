@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { db } from '../db.js';
 import { AppError } from '../middleware/errors.js';
 import { requireAuth } from '../middleware/auth.js';
-import { dailyFlow } from '../services/metrics.js';
+import { dailyFlow, analyticsUpdatedAt } from '../services/metrics.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -18,6 +18,11 @@ export const ANALYTICS_KEYS = [
 router.get('/trends', async (req, res) => {
   const { days } = z.object({ days: z.coerce.number().int().min(1).max(90).default(14) }).parse(req.query);
   res.json(await dailyFlow(days));
+});
+
+// When the hourly job last finished successfully (null if it never has). Shown in the top bar.
+router.get('/status', async (req, res) => {
+  res.json({ updatedAt: await analyticsUpdatedAt() });
 });
 
 router.get('/:key', async (req, res) => {
