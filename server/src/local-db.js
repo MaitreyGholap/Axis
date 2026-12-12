@@ -22,7 +22,10 @@ export async function startLocalDb({ port = 5433, dataDir = null } = {}) {
 // `npm run db` keeps a database in server/.pglite between runs.
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const port = Number(process.env.PGLITE_PORT || 5433);
-  const dataDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.pglite');
+  // PGLITE_DATA_DIR=memory gives a throwaway in-memory database (used by the Python tests).
+  const dataDir = process.env.PGLITE_DATA_DIR === 'memory'
+    ? null
+    : path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.pglite');
   const local = await startLocalDb({ port, dataDir });
   console.log(`Local Postgres ready: DATABASE_URL=${local.url}`);
   const shutdown = async () => {
