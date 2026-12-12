@@ -23,3 +23,24 @@ export async function insertMiniHospital() {
     ('PX-0002', 'Diya Shah', 30, 'Female', 'DEPT-001', 'Fracture', 'Waiting', 'Medium', now() - interval '20 minutes'),
     ('PX-0003', 'Kabir Rao', 50, 'Male', 'DEPT-001', 'Asthma Attack', 'Waiting', 'Low', now() - interval '10 minutes')`);
 }
+
+import request from 'supertest';
+import { seed } from '../src/seed/seed.js';
+
+export const SEED_NOW = new Date('2026-12-12T09:00:00Z');
+
+export async function seedDb() {
+  await seed(db.pool, { now: SEED_NOW, seed: 42 });
+}
+
+const EMAILS = {
+  Admin: 'admin@axis.health',
+  Doctor: 'doctor@axis.health',
+  Receptionist: 'reception@axis.health',
+};
+
+export async function loginAs(app, role) {
+  const res = await request(app).post('/api/auth/login').send({ email: EMAILS[role], password: 'password123' });
+  if (res.status !== 200) throw new Error(`login as ${role} failed: ${res.status}`);
+  return res.body.token;
+}
