@@ -7,6 +7,8 @@ import patientRoutes from './routes/patients.js';
 import resourceRoutes from './routes/resources.js';
 import appointmentRoutes from './routes/appointments.js';
 import alertRoutes from './routes/alerts.js';
+import dashboardRoutes from './routes/dashboard.js';
+import analyticsRoutes from './routes/analytics.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 
 export function createApp() {
@@ -21,6 +23,8 @@ export function createApp() {
   app.use('/api/patients', patientRoutes);
   app.use('/api/appointments', appointmentRoutes);
   app.use('/api/alerts', alertRoutes);
+  app.use('/api/dashboard', dashboardRoutes);
+  app.use('/api/analytics', analyticsRoutes);
   app.use('/api', resourceRoutes); // /departments, /doctors, /beds
 
   app.use('/api', notFound);
