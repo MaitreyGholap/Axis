@@ -81,6 +81,21 @@ describe('seed', () => {
     ).toBe(0);
   });
 
+  it('new rows get ids after the seeded ones', async () => {
+    const { rows } = await db.query(
+      `INSERT INTO patients (name, age, gender, department_id, condition, status, priority)
+       VALUES ('New', 30, 'Male', 'DEPT-007', 'Fever', 'Waiting', 'Low') RETURNING id`
+    );
+    expect(rows[0].id).toMatch(/^PX-\d{5}$/);
+    const apt = await db.query(
+      `INSERT INTO appointments (patient_id, doctor_id, starts_at, status)
+       VALUES ($1, 'DOC-001', '2030-01-01T04:00:00Z', 'Scheduled') RETURNING id`, [rows[0].id]
+    );
+    expect(apt.rows[0].id).toMatch(/^APT-\d{5}$/);
+    await db.query('DELETE FROM appointments WHERE id = $1', [apt.rows[0].id]);
+    await db.query('DELETE FROM patients WHERE id = $1', [rows[0].id]);
+  });
+
   it('writes recent activity for the dashboard feed', async () => {
     expect(await count('SELECT count(*) AS n FROM activity_log')).toBeGreaterThanOrEqual(20);
   });

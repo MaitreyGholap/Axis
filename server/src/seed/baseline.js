@@ -22,13 +22,13 @@ export const URGENCY_TO_PRIORITY = { Critical: 'High', High: 'High', Medium: 'Me
 // --- Axis's own settings (not from the dataset) ---
 
 // The ER only explains ~5 admissions a day. Most inpatients in a real hospital arrive as planned
-// admissions (OPD referrals, electives). This rate keeps occupancy near a typical 70%:
-// occupancy ≈ (ER + planned admissions per day) × average stay ≈ (5 + 26) × 4.5 days ≈ 140 of 200 beds.
-export const PLANNED_ADMISSIONS_PER_DAY = 26;
+// admissions (OPD referrals, electives, post-surgery ICU). This rate keeps occupancy near a typical
+// 70-75%. Rule of thumb: beds in use = admissions per day × average stay in days.
+export const PLANNED_ADMISSIONS_PER_DAY = 25;
 
 // Average length of stay in days, by department.
 export const MEAN_LOS_DAYS = {
-  'DEPT-001': 1.5, // Emergency (observation ward)
+  'DEPT-001': 2,   // Emergency (observation ward, ER patients only)
   'DEPT-002': 5,   // ICU
   'DEPT-003': 5,   // Cardiology
   'DEPT-004': 6,   // Neurology
@@ -39,10 +39,11 @@ export const MEAN_LOS_DAYS = {
 
 // Which department an ER patient is sent to.
 export const ER_DEPARTMENT_WEIGHTS = {
-  'DEPT-001': 30, 'DEPT-003': 12, 'DEPT-004': 8, 'DEPT-005': 15, 'DEPT-006': 10, 'DEPT-007': 25,
+  'DEPT-001': 40, 'DEPT-003': 12, 'DEPT-004': 8, 'DEPT-005': 12, 'DEPT-006': 8, 'DEPT-007': 20,
 };
 
-// Which department a planned admission goes to (beds per department guide this).
+// Planned admissions per day by department, sized so each department lands near 75% full:
+// beds × 0.75 ÷ average stay (e.g. ICU 40 × 0.75 ÷ 5 = 6/day), minus what the ER already sends.
 export const PLANNED_DEPARTMENT_WEIGHTS = {
-  'DEPT-002': 3, 'DEPT-003': 4, 'DEPT-004': 3, 'DEPT-005': 4, 'DEPT-006': 4, 'DEPT-007': 12,
+  'DEPT-002': 5.5, 'DEPT-003': 2.5, 'DEPT-004': 2, 'DEPT-005': 2.5, 'DEPT-006': 4.5, 'DEPT-007': 8,
 };

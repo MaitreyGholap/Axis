@@ -281,8 +281,9 @@ export async function seed(pool, { now = new Date(), seed: seedValue = 42 } = {}
       .slice(-60)
       .map((e, i) => ({ id: i + 1, type: e.type, message: e.message, source: 'user', created_at: iso(e.at) })));
 
-    await client.query(`SELECT setval('patient_seq', $1)`, [patients.length]);
-    await client.query(`SELECT setval('appointment_seq', $1)`, [appointments.length]);
+    // Continue numbering after the highest id stored (ids can have gaps: postponed admissions).
+    await client.query(`SELECT setval('patient_seq', (SELECT max(substring(id FROM 4)::int) FROM patients))`);
+    await client.query(`SELECT setval('appointment_seq', (SELECT max(substring(id FROM 5)::int) FROM appointments))`);
     await client.query(`SELECT setval('activity_log_id_seq', (SELECT max(id) FROM activity_log))`);
     await client.query(`INSERT INTO simulator_state (id, last_simulated_at) VALUES (1, $1)`, [iso(nowMs)]);
     await client.query('COMMIT');
