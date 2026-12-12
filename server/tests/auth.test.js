@@ -14,6 +14,16 @@ describe('auth', () => {
   beforeAll(() => seedDb(), 60000);
   afterAll(() => db.end());
 
+  it('refuses to start without JWT_SECRET, instead of failing every login', () => {
+    const saved = process.env.JWT_SECRET;
+    delete process.env.JWT_SECRET;
+    try {
+      expect(() => createApp()).toThrow(/JWT_SECRET/);
+    } finally {
+      process.env.JWT_SECRET = saved;
+    }
+  });
+
   it('health check answers without a token', async () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);

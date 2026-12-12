@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
+import numpy as np
 import pytest
 
 from axis_analytics import simulate
@@ -84,3 +85,13 @@ def test_past_appointments_are_completed(conn, baseline, fresh):
     stale = conn.run("SELECT count(*) FROM appointments WHERE status = 'Scheduled' "
                      "AND starts_at + make_interval(mins => duration_min) < :t", t=fresh)[0][0]
     assert stale == 0
+
+
+def test_send_home_never_touches_a_patient_who_was_admitted_meanwhile(conn, fresh):
+    # The job read P as Waiting, then a receptionist admitted P before the job sent P home.
+    [[pid, bed]] = conn.run("SELECT patient_id, id FROM beds WHERE status = 'Occupied' ORDER BY id LIMIT 1")
+    s = simulate._Sim(conn, np.random.default_rng(1))
+    s.send_home(pid, datetime.now(timezone.utc))
+    [[status]] = conn.run("SELECT status FROM patients WHERE id = :p", p=pid)
+    assert status in ("Admitted", "Critical")
+    assert conn.run("SELECT patient_id FROM beds WHERE id = :b", b=bed) == [[pid]]

@@ -93,7 +93,7 @@ All of it happens at the baseline's rates. Simulated events appear in the activi
 
 ## Running locally
 
-You need Node.js 20+ and Python 3.12. Start in the repository root.
+You need Node.js 20.19+ (or 22.9+, for `--env-file-if-exists`) and Python 3.12. Start in the repository root.
 
 ```bash
 # 1. API dependencies and settings
@@ -125,13 +125,13 @@ Run step 4 again whenever you like. Each run simulates the time since the last r
 ## Tests
 
 ```bash
-cd server && npm test                                   # 78 tests: API, auth, bed locking, metrics
+cd server && npm test                                   # 79 tests: API, auth, bed locking, metrics
 cd analytics && .venv/Scripts/pip install -r requirements-dev.txt   # adds pytest
-.venv/Scripts/python -m pytest -q                       # 42 tests: ETL, analytics, alerts, simulator, the whole job
+.venv/Scripts/python -m pytest -q                       # 43 tests: ETL, analytics, alerts, simulator, the whole job
 cd client && npm run lint && npm run build
 ```
 
-Both suites run against a real Postgres: an in-memory PGlite started for the test run. The tests check real SQL, constraints and locks, not mocks.
+Both suites run against a real Postgres: an in-memory PGlite started for the test run. The tests check real SQL, constraints and the bed functions, not mocks. PGlite runs one transaction at a time, so a true two-transaction lock wait isn't exercised.
 
 ## Deploying
 
@@ -140,7 +140,7 @@ Three free services: **Neon** (Postgres), **Vercel** (the API and the client, as
 1. **Neon:** create a project. Copy the **pooled** connection string (the host contains `-pooler`).
 2. **Schema and data, once, from your machine:** run `npm run migrate` and `npm run seed` in `server/`, with `DATABASE_URL` set to the Neon string.
 3. **Vercel API project:** import this repo with **Root Directory `server`**. Set the env vars `DATABASE_URL` (Neon pooled) and `JWT_SECRET` (a long random string). `server/api/index.js` and `server/vercel.json` turn the Express app into one serverless function.
-4. **Vercel client project:** Root Directory `client`. In `client/vercel.json`, replace `REPLACE-WITH-AXIS-API` with the API project's domain. The client then calls `/api/...` on its own domain, and Vercel forwards those calls to the API, so no CORS setup is needed.
+4. **Vercel client project:** Root Directory `client`. In `client/vercel.json`, replace `https://AXIS-API-DOMAIN.invalid` with the API project's URL (e.g. `https://axis-api-xyz.vercel.app`), and commit that **before** this branch reaches `main`. Until then the placeholder points at the reserved `.invalid` domain, which can never exist, so nothing can receive login traffic by mistake. The client then calls `/api/...` on its own domain, and Vercel forwards those calls to the API, so no CORS setup is needed.
 5. **GitHub:** in Settings → Secrets → Actions, add `DATABASE_URL` (the Neon string). In the Actions tab, run **Hourly analytics** once by hand. After that it runs at :17 past every hour.
 
 > GitHub pauses scheduled workflows in a repository with no commits for 60 days. If the live demo's "Analytics updated" label goes stale, re-enable the workflow in the Actions tab or push a commit.
@@ -155,7 +155,7 @@ Every route except login needs `Authorization: Bearer <token>`. A ✎ marks rout
 | `GET /api/dashboard` | Stat cards, 7-day flow, department load, activity, analytics freshness | all |
 | `GET /api/patients?status&search&departmentId&limit` · `GET /api/patients/queue` · `GET /api/patients/:id` | List, ER waiting queue, one patient | all |
 | `POST /api/patients` ✎ | Register a patient | Receptionist, Admin |
-| `PATCH /api/patients/:id` ✎ | Status, priority, vitals, notes | Doctor, Admin |
+| `PATCH /api/patients/:id` ✎ | Status, priority, vitals, condition, doctor | Doctor, Admin |
 | `POST /api/patients/:id/admit` ✎ | Admit into a bed (`409 BED_TAKEN` if someone got there first) | Receptionist, Admin |
 | `POST /api/patients/:id/transfer` · `/discharge` ✎ | Move to another bed, or discharge | Doctor, Admin |
 | `GET /api/departments` · `/doctors` · `/beds` · `/beds/summary` | Resources and the bed map | all |

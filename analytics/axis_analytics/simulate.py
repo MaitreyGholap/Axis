@@ -111,8 +111,10 @@ class _Sim:
         self.counts["admitted"] += 1
 
     def send_home(self, pid, at, left=False):
+        # Only a patient still in the queue: never someone a receptionist admitted in the meantime.
         self.conn.run("""UPDATE patients SET status = 'Discharged', seen_at = :at, discharged_at = :at,
-                                left_without_being_seen = :left WHERE id = :p""", at=at, left=left, p=pid)
+                                left_without_being_seen = :left WHERE id = :p AND status = 'Waiting'""",
+                      at=at, left=left, p=pid)
 
 
 def step(conn, profile, rates, now, seed=None) -> dict:
@@ -151,7 +153,9 @@ def step(conn, profile, rates, now, seed=None) -> dict:
         # 3. The ER queue
         queue = conn.run("""SELECT id, name, urgency, arrived_at FROM patients
                              WHERE status = 'Waiting' AND admission_source = 'ER' AND arrived_at < :t1
-                             ORDER BY arrived_at""", t1=t1)
+                             ORDER BY arrived_at FOR UPDATE""", t1=t1)
+        # FOR UPDATE: until this run commits, an admit from the UI on one of these patients waits,
+        # then sees they are no longer Waiting (409 PATIENT_NOT_WAITING) instead of racing the job.
         for pid, name, urgency, arrived in queue:
             urgency = urgency or "Medium"
             from_ = max(arrived, t0)

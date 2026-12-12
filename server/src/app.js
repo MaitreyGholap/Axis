@@ -12,6 +12,8 @@ import analyticsRoutes from './routes/analytics.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 
 export function createApp() {
+  // Without a secret every login would 500 and every token would 401: fail loudly at startup instead.
+  if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET is not set (see server/.env.example)');
   const app = express();
   app.use(helmet());
   app.use(cors({ origin: process.env.CLIENT_ORIGIN || true }));
