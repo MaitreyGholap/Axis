@@ -126,7 +126,8 @@ Run step 4 again whenever you like. Each run simulates the time since the last r
 
 ```bash
 cd server && npm test                                   # 78 tests: API, auth, bed locking, metrics
-cd analytics && .venv/Scripts/python -m pytest -q       # 42 tests: ETL, analytics, alerts, simulator, the whole job
+cd analytics && .venv/Scripts/pip install -r requirements-dev.txt   # adds pytest
+.venv/Scripts/python -m pytest -q                       # 42 tests: ETL, analytics, alerts, simulator, the whole job
 cd client && npm run lint && npm run build
 ```
 
