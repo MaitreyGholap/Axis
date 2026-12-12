@@ -7,8 +7,10 @@ import { PatientForm } from '../components/patients/PatientForm';
 import { Button } from '../components/shared/Button';
 import { patientService } from '../services/patientService';
 import { MagnifyingGlass, UserPlus, List, GridFour } from '@phosphor-icons/react';
+import { useAuth } from '../hooks/useAuth';
 
 export const PatientsPage = () => {
+  const { can } = useAuth();
   const [viewMode, setViewMode] = useState('list'); // 'list' or 'queue'
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -78,10 +80,12 @@ export const PatientsPage = () => {
               <GridFour size={20} />
             </button>
           </div>
-          <Button onClick={() => setIsFormOpen(true)} className="gap-2">
-            <UserPlus size={18} weight="bold" />
-            <span>New Patient</span>
-          </Button>
+          {can('patient:create') && (
+            <Button onClick={() => setIsFormOpen(true)} className="gap-2">
+              <UserPlus size={18} weight="bold" />
+              <span>New Patient</span>
+            </Button>
+          )}
         </div>
       </PageSection>
 
@@ -120,10 +124,15 @@ export const PatientsPage = () => {
         )}
       </PageSection>
 
-      <PatientDrawer 
-        isOpen={isDrawerOpen} 
-        onClose={() => setIsDrawerOpen(false)} 
-        patient={selectedPatient} 
+      <PatientDrawer
+        key={selectedPatient?.id}
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        patient={selectedPatient}
+        onUpdated={(updated) => {
+          setSelectedPatient(updated);
+          fetchPatients();
+        }}
       />
       
       <PatientForm 

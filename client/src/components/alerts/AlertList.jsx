@@ -94,13 +94,15 @@ export const AlertList = ({ alerts, onDismiss }) => {
               </p>
             </div>
 
-            <button 
-              onClick={() => onDismiss(alert.id)}
-              className="shrink-0 p-1.5 text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 rounded-lg transition-colors"
-              aria-label="Dismiss alert"
-            >
-              <X size={18} />
-            </button>
+            {onDismiss && (
+              <button
+                onClick={() => onDismiss(alert.id)}
+                className="shrink-0 p-1.5 text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 rounded-lg transition-colors"
+                aria-label="Dismiss alert"
+              >
+                <X size={18} />
+              </button>
+            )}
           </motion.div>
         ))}
       </AnimatePresence>

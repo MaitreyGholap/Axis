@@ -5,8 +5,10 @@ import { ActionableRecommendations } from '../components/alerts/ActionableRecomm
 import { alertService } from '../services/alertService';
 import { Skeleton } from '../components/shared/Skeleton';
 import { BellRinging } from '@phosphor-icons/react';
+import { useAuth } from '../hooks/useAuth';
 
 export const AlertsPage = () => {
+  const { can } = useAuth();
   const [alerts, setAlerts] = useState([]);
   const [recommendations, setRecommendations] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -39,7 +41,7 @@ export const AlertsPage = () => {
       await alertService.dismissAlert(id);
     } catch (err) {
       console.error("Failed to dismiss alert", err);
-      // Rollback would go here in a real app
+      alertService.getAlerts().then(setAlerts).catch(console.error); // put it back
     }
   };
 
@@ -74,7 +76,7 @@ export const AlertsPage = () => {
                 <Skeleton className="h-28 w-full rounded-xl" />
               </div>
             ) : (
-              <AlertList alerts={alerts} onDismiss={handleDismiss} />
+              <AlertList alerts={alerts} onDismiss={can('alert:dismiss') ? handleDismiss : undefined} />
             )}
           </div>
         </div>

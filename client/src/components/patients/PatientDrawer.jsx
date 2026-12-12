@@ -1,8 +1,92 @@
+import { useState } from 'react';
 import { Drawer } from '../shared/Drawer';
 import { Badge } from '../shared/Badge';
+import { Button } from '../shared/Button';
 import { Heartbeat, Thermometer, Drop, ChartLineUp } from '@phosphor-icons/react';
+import { useAuth } from '../../hooks/useAuth';
+import { patientService } from '../../services/patientService';
 
-export const PatientDrawer = ({ isOpen, onClose, patient }) => {
+const selectClass = 'w-full bg-zinc-900 border border-zinc-700/50 text-zinc-100 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500/50';
+const VITALS = [
+  ['heartRate', 'Heart rate (BPM)', 'number'],
+  ['bp', 'Blood pressure (mmHg)', 'text'],
+  ['temp', 'Temperature (°F)', 'text'],
+  ['spO2', 'SpO2 (%)', 'number'],
+];
+
+// Doctors and admins can update an inpatient's status, priority and vitals.
+const PatientEditor = ({ patient, onUpdated }) => {
+  const inBed = patient.status === 'Admitted' || patient.status === 'Critical';
+  const [form, setForm] = useState({
+    status: patient.status,
+    priority: patient.priority,
+    vitals: { heartRate: '', bp: '', temp: '', spO2: '', ...patient.vitals },
+  });
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const save = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setError('');
+    try {
+      const v = form.vitals;
+      const updated = await patientService.update(patient.id, {
+        ...(inBed && { status: form.status }),
+        priority: form.priority,
+        ...(inBed && {
+          vitals: { heartRate: Number(v.heartRate), bp: String(v.bp), temp: String(v.temp), spO2: Number(v.spO2) },
+        }),
+      });
+      onUpdated?.(updated);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={save} className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-4 text-sm">
+      <div className="grid grid-cols-2 gap-3">
+        {inBed && (
+          <label className="space-y-1.5">
+            <span className="text-zinc-500">Status</span>
+            <select className={selectClass} value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
+              <option>Admitted</option>
+              <option>Critical</option>
+            </select>
+          </label>
+        )}
+        <label className="space-y-1.5">
+          <span className="text-zinc-500">Priority</span>
+          <select className={selectClass} value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })}>
+            <option>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+          </select>
+        </label>
+        {inBed && VITALS.map(([key, label, type]) => (
+          <label key={key} className="space-y-1.5">
+            <span className="text-zinc-500">{label}</span>
+            <input
+              required
+              type={type}
+              className={selectClass}
+              value={form.vitals[key]}
+              onChange={(e) => setForm({ ...form, vitals: { ...form.vitals, [key]: e.target.value } })}
+            />
+          </label>
+        ))}
+      </div>
+      {error && <p role="alert" className="text-rose-400">{error}</p>}
+      <Button type="submit" size="sm" disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</Button>
+    </form>
+  );
+};
+
+export const PatientDrawer = ({ isOpen, onClose, patient, onUpdated }) => {
+  const { can } = useAuth();
   if (!patient) return null;
 
   const getStatusBadge = (status) => {
@@ -51,6 +135,13 @@ export const PatientDrawer = ({ isOpen, onClose, patient }) => {
             </div>
           </div>
         </section>
+
+        {can('patient:edit') && patient.status !== 'Discharged' && (
+          <section>
+            <h3 className="text-xs uppercase tracking-wider font-medium text-zinc-500 mb-4">Update</h3>
+            <PatientEditor patient={patient} onUpdated={onUpdated} />
+          </section>
+        )}
 
         {/* Vitals */}
         {patient.vitals && (

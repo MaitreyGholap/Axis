@@ -1,8 +1,10 @@
-import { Bed, Stethoscope, Briefcase } from '@phosphor-icons/react';
+import { Bed, Stethoscope, Users } from '@phosphor-icons/react';
 import { AnimatedCounter } from '../shared/AnimatedCounter';
 import { Skeleton } from '../shared/Skeleton';
 
-export const ResourceStats = ({ bedSummary, loading }) => {
+const countBy = (list, key, value) => list.filter((x) => x[key] === value).length;
+
+export const ResourceStats = ({ bedSummary, doctors = [], queue = [], loading }) => {
   if (loading || !bedSummary) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
@@ -27,21 +29,21 @@ export const ResourceStats = ({ bedSummary, loading }) => {
     {
       label: 'On-Duty Doctors',
       icon: <Stethoscope size={24} className="text-emerald-500" />,
-      value: 18,
+      value: doctors.length - countBy(doctors, 'status', 'Off-Duty'),
       substats: [
-        { label: 'Available', value: 12, color: 'text-emerald-500' },
-        { label: 'In-Surgery', value: 4, color: 'text-rose-500' },
-        { label: 'On-Break', value: 2, color: 'text-amber-500' }
+        { label: 'Available', value: countBy(doctors, 'status', 'Available'), color: 'text-emerald-500' },
+        { label: 'In-Surgery', value: countBy(doctors, 'status', 'In-Surgery'), color: 'text-rose-500' },
+        { label: 'On-Break', value: countBy(doctors, 'status', 'On-Break'), color: 'text-amber-500' }
       ]
     },
     {
-      label: 'Equipment Status',
-      icon: <Briefcase size={24} className="text-blue-500" />,
-      value: 145,
+      label: 'Waiting Queue',
+      icon: <Users size={24} className="text-blue-500" />,
+      value: queue.length,
       substats: [
-        { label: 'Active', value: 130, color: 'text-emerald-500' },
-        { label: 'In Use', value: 85, color: 'text-amber-500' },
-        { label: 'Repair', value: 15, color: 'text-rose-500' }
+        { label: 'High', value: countBy(queue, 'priority', 'High'), color: 'text-rose-500' },
+        { label: 'Medium', value: countBy(queue, 'priority', 'Medium'), color: 'text-amber-500' },
+        { label: 'Low', value: countBy(queue, 'priority', 'Low'), color: 'text-zinc-400' }
       ]
     }
   ];

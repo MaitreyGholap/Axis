@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Bed } from '@phosphor-icons/react';
 
-export const BedMap = ({ beds, onBedClick }) => {
+export const BedMap = ({ beds, onBedClick, isClickable = () => true }) => {
   // Group beds by ward
   const wards = useMemo(() => {
     if (!beds) return [];
@@ -52,15 +52,17 @@ export const BedMap = ({ beds, onBedClick }) => {
             
             <div className="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-8 xl:grid-cols-12 gap-2">
               {ward.beds.map(bed => (
-                <div 
+                <button
+                  type="button"
                   key={bed.id}
+                  disabled={!isClickable(bed)}
                   onClick={() => onBedClick && onBedClick(bed)}
-                  className={`flex flex-col items-center justify-center p-2 rounded-lg border transition-colors cursor-pointer group ${getBedColor(bed.status)}`}
+                  className={`flex flex-col items-center justify-center p-2 rounded-lg border transition-colors group enabled:cursor-pointer disabled:cursor-default ${getBedColor(bed.status)}`}
                   title={`${bed.id} - ${bed.status}${bed.patientName ? ` (${bed.patientName})` : ''}`}
                 >
                   <Bed size={20} weight={bed.status === 'Occupied' ? 'fill' : 'regular'} className="mb-1" />
                   <span className="text-[9px] font-mono font-medium opacity-80 group-hover:opacity-100">{bed.id.split('-')[1]}</span>
-                </div>
+                </button>
               ))}
             </div>
           </div>
