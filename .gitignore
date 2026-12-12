@@ -11,3 +11,10 @@ docs/
 skills-lock.json
 brain/
 .gemini/
+
+# Local databases, Python and agent scratch
+.pglite/
+.superpowers/
+__pycache__/
+.venv/
+.pytest_cache/
